@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pendukung Keputusan Produksi Tiang Besi</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: var(--primary);
+            color: white;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .sidebar-menu {
+            padding: 15px 0;
+        }
+
+        .sidebar-menu ul {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .sidebar-menu i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .notification {
+            position: relative;
+            margin-right: 20px;
+            cursor: pointer;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 15px 20px;
+            background: var(--light);
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #27ae60;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        /* Table Styles */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th, .table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .table th {
+            background: var(--light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-proses {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-selesai {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-terkirim {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Chart Styles */
+        .chart-container {
+            height: 300px;
+            margin-bottom: 20px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--secondary);
+            color: var(--secondary);
+            font-weight: 500;
+        }
+
+        /* Page Styles */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Sistem Pendukung Keputusan</h2>
+                <p>Produksi Tiang Besi & Pengiriman</p>
+            </div>
+            <div class="sidebar-menu">
+                <ul>
+                    <li><a href="#" class="nav-link active" data-page="dashboard"><i>?</i> Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-page="produksi"><i>??</i> Produksi</a></li>
+                    <li><a href="#" class="nav-link" data-page="penjadwalan"><i>?</i> Penjadwalan Pengiriman</a></li>
+                    <li><a href="#" class="nav-link" data-page="keputusan"><i>?</i> Hasil Keputusan</a></li>
+                    <li><a href="#" class="nav-link" data-page="laporan"><i>?</i> Laporan</a></li>
+                    <li><a href="#" class="nav-link" data-page="pengaturan"><i>??</i> Pengaturan</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="user-info">
+                    <div class="notification">
+                        <span>?</span>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <div>
+                        <img src="https://ui-avatars.com/api/?name=Admin&background=3498db&color=fff" alt="User">
+                        <span>Admin</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page active">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Ringkasan Sistem</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="card" style="flex: 1;">
+                                <div class="card-body">
+                                    <h4>Total Produksi</h4>
+                                    <h2 style="color: var(--secondary);">1,250 Unit</h2>
+                                    <p>Bulan ini</p>
+                                </div>
+                            </div>
+                            <div class="card" style="flex: 1;">
+                                <div class="card-body">
+                                    <h4>Total Pengiriman</h4>
+                                    <h2 style="color: var(--success);">980 Unit</h2>
+                                    <p>Bulan ini</p>
+                                </div>
+                            </div>
+                            <div class="card" style="flex: 1;">
+                                <div class="card-body">
+                                    <h4>Pending Keputusan</h4>
+                                    <h2 style="color: var(--warning);">15 Item</h2>
+                                    <p>Menunggu analisis</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Notifikasi Terbaru</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="notification-item">
+                            <p><strong>Pengingat:</strong> Produksi tiang besi 3" akan mencapai batas minimum stok dalam 3 hari.</p>
+                            <small>2 jam yang lalu</small>
+                        </div>
+                        <div class="notification-item">
+                            <p><strong>Pengiriman:</strong> Pengiriman ke Jakarta akan terlambat karena cuaca buruk.</p>
+                            <small>5 jam yang lalu</small>
+                        </div>
+                        <div class="notification-item">
+                            <p><strong>Produksi:</strong> Batch produksi #PRD-2023-045 telah selesai dan siap dikirim.</p>
+                            <small>1 hari yang lalu</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Produksi Page -->
+            <div id="produksi" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Form Input Produksi</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="form-produksi">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="nama-produk">Nama Produk</label>
+                                    <select class="form-control" id="nama-produk">
+                                        <option value="">Pilih Produk</option>
+                                        <option value="Tiang Besi 2 Inch">Tiang Besi 2 Inch</option>
+                                        <option value="Tiang Besi 3 Inch">Tiang Besi 3 Inch</option>
+                                        <option value="Tiang Besi 4 Inch">Tiang Besi 4 Inch</option>
+                                        <option value="Tiang Besi 5 Inch">Tiang Besi 5 Inch</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="jumlah-produksi">Jumlah Produksi</label>
+                                    <input type="number" class="form-control" id="jumlah-produksi" placeholder="Masukkan jumlah">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tanggal-produksi">Tanggal Produksi</label>
+                                    <input type="date" class="form-control" id="tanggal-produksi">
+                                </div>
+                                <div class="form-group">
+                                    <label for="kriteria-produksi">Kriteria Produksi</label>
+                                    <select class="form-control" id="kriteria-produksi">
+                                        <option value="Tinggi">Tinggi (Kualitas Prioritas)</option>
+                                        <option value="Sedang">Sedang (Biaya Prioritas)</option>
+                                        <option value="Rendah">Rendah (Waktu Prioritas)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Simpan Data Produksi</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Data Produksi</h3>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Produk</th>
+                                    <th>Jumlah Produksi</th>
+                                    <th>Tanggal Produksi</th>
+                                    <th>Kriteria</th>
+                                    <th>Status Produksi</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel-produksi">
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Penjadwalan Pengiriman Page -->
+            <div id="penjadwalan" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Form Input Penjadwalan Pengiriman</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="form-pengiriman">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="nama-produk-pengiriman">Nama Produk</label>
+                                    <select class="form-control" id="nama-produk-pengiriman">
+                                        <option value="">Pilih Produk</option>
+                                        <option value="Tiang Besi 2 Inch">Tiang Besi 2 Inch</option>
+                                        <option value="Tiang Besi 3 Inch">Tiang Besi 3 Inch</option>
+                                        <option value="Tiang Besi 4 Inch">Tiang Besi 4 Inch</option>
+                                        <option value="Tiang Besi 5 Inch">Tiang Besi 5 Inch</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="jumlah-pengiriman">Jumlah Pengiriman</label>
+                                    <input type="number" class="form-control" id="jumlah-pengiriman" placeholder="Masukkan jumlah">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tanggal-pengiriman">Tanggal Pengiriman</label>
+                                    <input type="date" class="form-control" id="tanggal-pengiriman">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tujuan-pengiriman">Tujuan Pengiriman</label>
+                                    <input type="text" class="form-control" id="tujuan-pengiriman" placeholder="Masukkan tujuan">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="kriteria-pengiriman">Kriteria Pengiriman</label>
+                                    <select class="form-control" id="kriteria-pengiriman">
+                                        <option value="Tinggi">Tinggi (Keamanan Prioritas)</option>
+                                        <option value="Sedang">Sedang (Waktu Prioritas)</option>
+                                        <option value="Rendah">Rendah (Biaya Prioritas)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Simpan Data Pengiriman</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Data Pengiriman</h3>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Produk</th>
+                                    <th>Jumlah Pengiriman</th>
+                                    <th>Tanggal Pengiriman</th>
+                                    <th>Tujuan Pengiriman</th>
+                                    <th>Kriteria</th>
+                                    <th>Status Pengiriman</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel-pengiriman">
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hasil Keputusan Page -->
+            <div id="keputusan" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Hasil Keputusan dengan Metode SAW</h3>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Produk</th>
+                                    <th>Jumlah Produksi</th>
+                                    <th>Jumlah Pengiriman</th>
+                                    <th>Tanggal Produksi</th>
+                                    <th>Tanggal Pengiriman</th>
+                                    <th>Tujuan Pengiriman</th>
+                                    <th>Nilai SAW</th>
+                                    <th>Rekomendasi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel-keputusan">
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Laporan Page -->
+            <div id="laporan" class="page">
+                <div class="tabs">
+                    <div class="tab active" data-tab="produksi">Laporan Produksi</div>
+                    <div class="tab" data-tab="pengiriman">Laporan Pengiriman</div>
+                </div>
+
+                <div id="laporan-produksi" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Grafik Jumlah Produksi Per Bulan</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="grafik-produksi"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Data Produksi Per Bulan</h3>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Bulan</th>
+                                        <th>Jumlah Produksi</th>
+                                        <th>Produk Terbanyak</th>
+                                        <th>Rata-rata Waktu Produksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabel-laporan-produksi">
+                                    <!-- Data akan diisi oleh JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="laporan-pengiriman" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Grafik Jumlah Pengiriman Per Bulan</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="grafik-pengiriman"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Data Pengiriman Per Bulan</h3>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Bulan</th>
+                                        <th>Jumlah Pengiriman</th>
+                                        <th>Tujuan Terbanyak</th>
+                                        <th>Rata-rata Waktu Pengiriman</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabel-laporan-pengiriman">
+                                    <!-- Data akan diisi oleh JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pengaturan Page -->
+            <div id="pengaturan" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Pengaturan Kriteria Produksi</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="form-kriteria-produksi">
+                            <div class="form-group">
+                                <label for="kualitas-bobot">Bobot Kualitas</label>
+                                <input type="number" class="form-control" id="kualitas-bobot" min="0" max="1" step="0.1" value="0.4">
+                            </div>
+                            <div class="form-group">
+                                <label for="biaya-bobot">Bobot Biaya</label>
+                                <input type="number" class="form-control" id="biaya-bobot" min="0" max="1" step="0.1" value="0.3">
+                            </div>
+                            <div class="form-group">
+                                <label for="waktu-bobot">Bobot Waktu</label>
+                                <input type="number" class="form-control" id="waktu-bobot" min="0" max="1" step="0.1" value="0.3">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Pengaturan Kriteria Pengiriman</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="form-kriteria-pengiriman">
+                            <div class="form-group">
+                                <label for="waktu-bobot-pengiriman">Bobot Waktu</label>
+                                <input type="number" class="form-control" id="waktu-bobot-pengiriman" min="0" max="1" step="0.1" value="0.4">
+                            </div>
+                            <div class="form-group">
+                                <label for="biaya-bobot-pengiriman">Bobot Biaya</label>
+                                <input type="number" class="form-control" id="biaya-bobot-pengiriman" min="0" max="1" step="0.1" value="0.3">
+                            </div>
+                            <div class="form-group">
+                                <label for="keamanan-bobot">Bobot Keamanan</label>
+                                <input type="number" class="form-control" id="keamanan-bobot" min="0" max="1" step="0.1" value="0.3">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage menggunakan array
+        let dataProduksi = [];
+        let dataPengiriman = [];
+        let dataKeputusan = [];
+
+        // Inisialisasi data contoh
+        function initData() {
+            // Data produksi contoh
+            dataProduksi = [
+                { id: 1, nama: "Tiang Besi 2 Inch", jumlah: 150, tanggal: "2023-10-15", kriteria: "Tinggi", status: "Selesai" },
+                { id: 2, nama: "Tiang Besi 3 Inch", jumlah: 200, tanggal: "2023-10-18", kriteria: "Sedang", status: "Proses" },
+                { id: 3, nama: "Tiang Besi 4 Inch", jumlah: 100, tanggal: "2023-10-20", kriteria: "Rendah", status: "Selesai" }
+            ];
+
+            // Data pengiriman contoh
+            dataPengiriman = [
+                { id: 1, nama: "Tiang Besi 2 Inch", jumlah: 120, tanggal: "2023-10-25", tujuan: "Jakarta", kriteria: "Tinggi", status: "Terkirim" },
+                { id: 2, nama: "Tiang Besi 3 Inch", jumlah: 180, tanggal: "2023-10-28", tujuan: "Surabaya", kriteria: "Sedang", status: "Dalam Perjalanan" },
+                { id: 3, nama: "Tiang Besi 4 Inch", jumlah: 90, tanggal: "2023-11-02", tujuan: "Bandung", kriteria: "Rendah", status: "Menunggu" }
+            ];
+
+            // Data keputusan contoh
+            dataKeputusan = [
+                { id: 1, nama: "Tiang Besi 2 Inch", jumlahProduksi: 150, jumlahPengiriman: 120, tanggalProduksi: "2023-10-15", tanggalPengiriman: "2023-10-25", tujuan: "Jakarta", nilaiSAW: 0.85, rekomendasi: "Direkomendasikan" },
+                { id: 2, nama: "Tiang Besi 3 Inch", jumlahProduksi: 200, jumlahPengiriman: 180, tanggalProduksi: "2023-10-18", tanggalPengiriman: "2023-10-28", tujuan: "Surabaya", nilaiSAW: 0.72, rekomendasi: "Dipertimbangkan" },
+                { id: 3, nama: "Tiang Besi 4 Inch", jumlahProduksi: 100, jumlahPengiriman: 90, tanggalProduksi: "2023-10-20", tanggalPengiriman: "2023-11-02", tujuan: "Bandung", nilaiSAW: 0.65, rekomendasi: "Tidak Direkomendasikan" }
+            ];
+
+            renderTables();
+        }
+
+        // Render tabel data
+        function renderTables() {
+            // Render tabel produksi
+            const tabelProduksi = document.getElementById('tabel-produksi');
+            tabelProduksi.innerHTML = '';
+            
+            dataProduksi.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.nama}</td>
+                    <td>${item.jumlah}</td>
+                    <td>${formatDate(item.tanggal)}</td>
+                    <td>${item.kriteria}</td>
+                    <td><span class="status ${getStatusClass(item.status)}">${item.status}</span></td>
+                    <td>
+                        <button class="btn btn-primary" onclick="editProduksi(${item.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="hapusProduksi(${item.id})">Hapus</button>
+                    </td>
+                `;
+                tabelProduksi.appendChild(row);
+            });
+
+            // Render tabel pengiriman
+            const tabelPengiriman = document.getElementById('tabel-pengiriman');
+            tabelPengiriman.innerHTML = '';
+            
+            dataPengiriman.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.nama}</td>
+                    <td>${item.jumlah}</td>
+                    <td>${formatDate(item.tanggal)}</td>
+                    <td>${item.tujuan}</td>
+                    <td>${item.kriteria}</td>
+                    <td><span class="status ${getStatusClass(item.status)}">${item.status}</span></td>
+                    <td>
+                        <button class="btn btn-primary" onclick="editPengiriman(${item.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="hapusPengiriman(${item.id})">Hapus</button>
+                    </td>
+                `;
+                tabelPengiriman.appendChild(row);
+            });
+
+            // Render tabel keputusan
+            const tabelKeputusan = document.getElementById('tabel-keputusan');
+            tabelKeputusan.innerHTML = '';
+            
+            dataKeputusan.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.nama}</td>
+                    <td>${item.jumlahProduksi}</td>
+                    <td>${item.jumlahPengiriman}</td>
+                    <td>${formatDate(item.tanggalProduksi)}</td>
+                    <td>${formatDate(item.tanggalPengiriman)}</td>
+                    <td>${item.tujuan}</td>
+                    <td>${item.nilaiSAW}</td>
+                    <td><span class="status ${getRekomendasiClass(item.rekomendasi)}">${item.rekomendasi}</span></td>
+                `;
+                tabelKeputusan.appendChild(row);
+            });
+
+            // Render laporan produksi
+            const tabelLaporanProduksi = document.getElementById('tabel-laporan-produksi');
+            tabelLaporanProduksi.innerHTML = `
+                <tr>
+                    <td>Oktober 2023</td>
+                    <td>450</td>
+                    <td>Tiang Besi 3 Inch</td>
+                    <td>5 hari</td>
+                </tr>
+                <tr>
+                    <td>September 2023</td>
+                    <td>380</td>
+                    <td>Tiang Besi 2 Inch</td>
+                    <td>4.5 hari</td>
+                </tr>
+                <tr>
+                    <td>Agustus 2023</td>
+                    <td>420</td>
+                    <td>Tiang Besi 4 Inch</td>
+                    <td>5.2 hari</td>
+                </tr>
+            `;
+
+            // Render laporan pengiriman
+            const tabelLaporanPengiriman = document.getElementById('tabel-laporan-pengiriman');
+            tabelLaporanPengiriman.innerHTML = `
+                <tr>
+                    <td>Oktober 2023</td>
+                    <td>390</td>
+                    <td>Jakarta</td>
+                    <td>3.5 hari</td>
+                </tr>
+                <tr>
+                    <td>September 2023</td>
+                    <td>320</td>
+                    <td>Surabaya</td>
+                    <td>4 hari</td>
+                </tr>
+                <tr>
+                    <td>Agustus 2023</td>
+                    <td>350</td>
+                    <td>Bandung</td>
+                    <td>3.2 hari</td>
+                </tr>
+            `;
+        }
+
+        // Format tanggal
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+
+        // Dapatkan class status
+        function getStatusClass(status) {
+            switch(status) {
+                case 'Proses': return 'status-proses';
+                case 'Selesai': return 'status-selesai';
+                case 'Terkirim': return 'status-terkirim';
+                case 'Dalam Perjalanan': return 'status-proses';
+                case 'Menunggu': return 'status-proses';
+                default: return '';
+            }
+        }
+
+        // Dapatkan class rekomendasi
+        function getRekomendasiClass(rekomendasi) {
+            switch(rekomendasi) {
+                case 'Direkomendasikan': return 'status-selesai';
+                case 'Dipertimbangkan': return 'status-proses';
+                case 'Tidak Direkomendasikan': return 'status-proses';
+                default: return '';
+            }
+        }
+
+        // Navigasi halaman
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Hapus kelas active dari semua link
+                document.querySelectorAll('.nav-link').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Tambah kelas active ke link yang diklik
+                this.classList.add('active');
+                
+                // Sembunyikan semua halaman
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // Tampilkan halaman yang dipilih
+                const pageId = this.getAttribute('data-page');
+                document.getElementById(pageId).classList.add('active');
+                
+                // Update judul halaman
+                document.getElementById('page-title').textContent = this.textContent.trim();
+            });
+        });
+
+        // Tab laporan
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Hapus kelas active dari semua tab
+                document.querySelectorAll('.tab').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Tambah kelas active ke tab yang diklik
+                this.classList.add('active');
+                
+                // Sembunyikan semua konten tab
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.style.display = 'none';
+                });
+                
+                // Tampilkan konten tab yang dipilih
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(`laporan-${tabId}`).style.display = 'block';
+            });
+        });
+
+        // Form produksi
+        document.getElementById('form-produksi').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nama = document.getElementById('nama-produk').value;
+            const jumlah = document.getElementById('jumlah-produksi').value;
+            const tanggal = document.getElementById('tanggal-produksi').value;
+            const kriteria = document.getElementById('kriteria-produksi').value;
+            
+            if (nama && jumlah && tanggal && kriteria) {
+                const newId = dataProduksi.length > 0 ? Math.max(...dataProduksi.map(item => item.id)) + 1 : 1;
+                dataProduksi.push({
+                    id: newId,
+                    nama: nama,
+                    jumlah: parseInt(jumlah),
+                    tanggal: tanggal,
+                    kriteria: kriteria,
+                    status: 'Proses'
+                });
+                
+                renderTables();
+                this.reset();
+                alert('Data produksi berhasil disimpan!');
+            } else {
+                alert('Harap lengkapi semua field!');
+            }
+        });
+
+        // Form pengiriman
+        document.getElementById('form-pengiriman').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nama = document.getElementById('nama-produk-pengiriman').value;
+            const jumlah = document.getElementById('jumlah-pengiriman').value;
+            const tanggal = document.getElementById('tanggal-pengiriman').value;
+            const tujuan = document.getElementById('tujuan-pengiriman').value;
+            const kriteria = document.getElementById('kriteria-pengiriman').value;
+            
+            if (nama && jumlah && tanggal && tujuan && kriteria) {
+                const newId = dataPengiriman.length > 0 ? Math.max(...dataPengiriman.map(item => item.id)) + 1 : 1;
+                dataPengiriman.push({
+                    id: newId,
+                    nama: nama,
+                    jumlah: parseInt(jumlah),
+                    tanggal: tanggal,
+                    tujuan: tujuan,
+                    kriteria: kriteria,
+                    status: 'Menunggu'
+                });
+                
+                renderTables();
+                this.reset();
+                alert('Data pengiriman berhasil disimpan!');
+            } else {
+                alert('Harap lengkapi semua field!');
+            }
+        });
+
+        // Form kriteria produksi
+        document.getElementById('form-kriteria-produksi').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Pengaturan kriteria produksi berhasil disimpan!');
+        });
+
+        // Form kriteria pengiriman
+        document.getElementById('form-kriteria-pengiriman').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Pengaturan kriteria pengiriman berhasil disimpan!');
+        });
+
+        // Fungsi edit dan hapus
+        function editProduksi(id) {
+            alert(`Edit data produksi dengan ID: ${id}`);
+        }
+
+        function hapusProduksi(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data produksi ini?')) {
+                dataProduksi = dataProduksi.filter(item => item.id !== id);
+                renderTables();
+                alert('Data produksi berhasil dihapus!');
+            }
+        }
+
+        function editPengiriman(id) {
+            alert(`Edit data pengiriman dengan ID: ${id}`);
+        }
+
+        function hapusPengiriman(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data pengiriman ini?')) {
+                dataPengiriman = dataPengiriman.filter(item => item.id !== id);
+                renderTables();
+                alert('Data pengiriman berhasil dihapus!');
+            }
+        }
+
+        // Inisialisasi aplikasi
+        window.onload = function() {
+            initData();
+            
+            // Set tanggal hari ini untuk form
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tanggal-produksi').value = today;
+            document.getElementById('tanggal-pengiriman').value = today;
+            
+            // Buat grafik sederhana (dalam implementasi nyata, gunakan library seperti Chart.js)
+            createSimpleCharts();
+        };
+
+        // Fungsi untuk membuat grafik sederhana
+        function createSimpleCharts() {
+            // Dalam implementasi nyata, gunakan library seperti Chart.js
+            // Di sini kita hanya membuat placeholder
+            const grafikProduksi = document.getElementById('grafik-produksi');
+            const grafikPengiriman = document.getElementById('grafik-pengiriman');
+            
+            grafikProduksi.innerHTML = `
+                <div style="display: flex; align-items: flex-end; height: 100%; padding: 20px;">
+                    <div style="background: #3498db; width: 60px; height: 80%; margin: 0 10px;"></div>
+                    <div style="background: #2ecc71; width: 60px; height: 70%; margin: 0 10px;"></div>
+                    <div style="background: #e74c3c; width: 60px; height: 90%; margin: 0 10px;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-around; padding: 10px;">
+                    <span>Agustus</span>
+                    <span>September</span>
+                    <span>Oktober</span>
+                </div>
+            `;
+            
+            grafikPengiriman.innerHTML = `
+                <div style="display: flex; align-items: flex-end; height: 100%; padding: 20px;">
+                    <div style="background: #3498db; width: 60px; height: 75%; margin: 0 10px;"></div>
+                    <div style="background: #2ecc71; width: 60px; height: 65%; margin: 0 10px;"></div>
+                    <div style="background: #e74c3c; width: 60px; height: 85%; margin: 0 10px;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-around; padding: 10px;">
+                    <span>Agustus</span>
+                    <span>September</span>
+                    <span>Oktober</span>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
